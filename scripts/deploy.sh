@@ -21,6 +21,7 @@
 #   ./scripts/deploy.sh only-backend   # rebuild only backend+worker
 #   ./scripts/deploy.sh only-bot       # rebuild only bot
 #   ./scripts/deploy.sh only-frontend  # rebuild only frontend+caddy
+#   ./scripts/deploy.sh maintenance    # stop the app stack, serve only stub
 #
 # Optional observability stack (Prometheus / Loki / Tempo / Grafana /
 # Promtail / OTEL collector / cAdvisor):
@@ -231,9 +232,18 @@ case "${MODE}" in
     "${COMPOSE[@]}" up -d frontend caddy
     ;;
 
+  maintenance)
+    pull_repo DotSoundBackend
+    deploy_frontend
+    log "Stopping DotSound services for maintenance"
+    "${COMPOSE[@]}" down
+    log "Starting the maintenance page"
+    "${COMPOSE[@]}" up -d --no-deps frontend caddy
+    ;;
+
   *)
     echo "Unknown mode: ${MODE}" >&2
-    echo "Usage: $0 [full|skip-pull|only-backend|only-bot|only-frontend]" >&2
+    echo "Usage: $0 [full|skip-pull|only-backend|only-bot|only-frontend|maintenance]" >&2
     exit 2
     ;;
 esac

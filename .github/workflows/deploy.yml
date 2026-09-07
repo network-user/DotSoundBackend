@@ -95,4 +95,8 @@ jobs:
             # (Grafana/Prometheus/Loki/Tempo/cAdvisor/...) не оставляет памяти
             # под сборку frontend и валит деплой в OOM. Вернуть OBSERVABILITY=1
             # только после апгрейда RAM.
-            ./scripts/deploy.sh full
+            if [ "${{ vars.VITE_SITE_MODE }}" = "maintenance" ]; then
+              VITE_SITE_MODE=maintenance ./scripts/deploy.sh maintenance
+            else
+              ./scripts/deploy.sh full
+            fi

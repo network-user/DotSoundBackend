@@ -38,6 +38,8 @@ work, and release coordination live outside the public repository.
 
 ## Public Follow-Ups
 
+- [x] Stop the DotSound stack while deploying the maintenance page.
+
 - [x] Reclaim Docker disk space before every production image build.
 
 - [x] Fix the Mini App production build after extracting its startup
