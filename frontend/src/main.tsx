@@ -6,8 +6,6 @@ import { installGlassPerformanceClass } from '@/lib/glassPerformance'
 import { installViewportListener } from '@/lib/telegram'
 import { installOnlineFlush } from '@/lib/pendingEvents'
 import { captureBeforeInstallPrompt } from '@/lib/pwaInstall'
-import { LazyMotion, domAnimation } from '@/lib/motion'
-import { OfflineErrorBoundary } from '@/components/OfflineErrorBoundary/OfflineErrorBoundary'
 import {
   isStaleBuildError,
   recoverFromStaleBuild,

@@ -38,6 +38,9 @@ work, and release coordination live outside the public repository.
 
 ## Public Follow-Ups
 
+- [x] Fix the Mini App production build after extracting its startup
+  shell for maintenance mode.
+
 - [x] Add a build-time Mini App mode with a shared maintenance page
   and configurable contact links.
 
