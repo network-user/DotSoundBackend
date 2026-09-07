@@ -1,12 +1,6 @@
 import { i18nReady } from '@/lib/i18n'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
-import { BrowserRouter } from 'react-router-dom'
-import { AdminProvider } from '@/components/Admin/AdminContext'
-import { LikesProvider } from '@/store/LikesContext'
-import { PlayerProvider } from '@/store/PlayerContext'
-import { PrefetchProvider } from '@/store/PrefetchContext'
-import { SoundProvider } from '@/store/SoundContext'
 import { api } from '@/lib/api'
 import { installGlassPerformanceClass } from '@/lib/glassPerformance'
 import { installViewportListener } from '@/lib/telegram'
@@ -18,7 +12,8 @@ import {
   isStaleBuildError,
   recoverFromStaleBuild,
 } from '@/lib/staleBuildRecovery'
-import { App } from './App'
+import { MaintenanceScreen } from './components/MaintenanceScreen/MaintenanceScreen'
+import { getSiteMode } from './lib/siteMode'
 import './styles/tokens.css'
 import './styles/global.css'
 import './styles/animations.css'
@@ -28,27 +23,34 @@ import './styles/redesign-player.css'
 import './styles/redesign-nav.css'
 import './styles/redesign-library.css'
 import './styles/redesign-tracks.css'
+import './styles/maintenance.css'
 
-installGlassPerformanceClass()
-installViewportListener()
-installOnlineFlush()
-captureBeforeInstallPrompt()
+const isMaintenanceMode = getSiteMode() === 'maintenance'
+const bootSearch = new URLSearchParams(window.location.search)
+const forceUnregisterSw = bootSearch.get('nosw') === '1'
 
-window.addEventListener('unhandledrejection', (event) => {
-  console.error('[unhandledRejection]', event.reason)
-  recoverFromStaleBuild(event.reason)
-})
-window.addEventListener('error', (event) => {
-  if (event.error) console.error('[globalError]', event.error)
-  if (isStaleBuildError(event.error || event.message)) {
-    recoverFromStaleBuild(event.error || event.message)
-  }
-})
-window.addEventListener('vite:preloadError', (event) => {
-  recoverFromStaleBuild(event)
-})
+if (!isMaintenanceMode) {
+  installGlassPerformanceClass()
+  installViewportListener()
+  installOnlineFlush()
+  captureBeforeInstallPrompt()
 
-void api.restoreSession()
+  window.addEventListener('unhandledrejection', (event) => {
+    console.error('[unhandledRejection]', event.reason)
+    recoverFromStaleBuild(event.reason)
+  })
+  window.addEventListener('error', (event) => {
+    if (event.error) console.error('[globalError]', event.error)
+    if (isStaleBuildError(event.error || event.message)) {
+      recoverFromStaleBuild(event.error || event.message)
+    }
+  })
+  window.addEventListener('vite:preloadError', (event) => {
+    recoverFromStaleBuild(event)
+  })
+
+  void api.restoreSession()
+}
 
 function scheduleServiceWorkerRegistration(): void {
   if (!import.meta.env.PROD) return
@@ -74,11 +76,8 @@ function scheduleServiceWorkerRegistration(): void {
   }
 }
 
-const bootSearch = new URLSearchParams(window.location.search)
-const forceUnregisterSw = bootSearch.get('nosw') === '1'
-
 if (
-  (import.meta.env.DEV || forceUnregisterSw) &&
+  (import.meta.env.DEV || forceUnregisterSw || isMaintenanceMode) &&
   'serviceWorker' in navigator
 ) {
   navigator.serviceWorker
@@ -89,26 +88,19 @@ if (
 }
 
 void i18nReady.then(() => {
-  createRoot(document.getElementById('root')!).render(
-    <StrictMode>
-      <OfflineErrorBoundary>
-        <LazyMotion features={domAnimation}>
-          <BrowserRouter basename="/mini_app">
-            <SoundProvider>
-              <AdminProvider>
-                <PrefetchProvider>
-                  <PlayerProvider>
-                    <LikesProvider>
-                      <App />
-                    </LikesProvider>
-                  </PlayerProvider>
-                </PrefetchProvider>
-              </AdminProvider>
-            </SoundProvider>
-          </BrowserRouter>
-        </LazyMotion>
-      </OfflineErrorBoundary>
-    </StrictMode>,
-  )
+  const root = createRoot(document.getElementById('root')!)
+  if (isMaintenanceMode) {
+    document.title = 'DotSound — технические работы'
+    root.render(
+      <StrictMode>
+        <MaintenanceScreen />
+      </StrictMode>,
+    )
+    return
+  }
+
+  void import('./AppRoot').then(({ AppRoot }) => {
+    root.render(<AppRoot />)
+  })
   scheduleServiceWorkerRegistration()
 })

@@ -49,6 +49,9 @@ jobs:
           build-args: |
             VITE_UMAMI_WEBSITE_ID=${{ vars.VITE_UMAMI_WEBSITE_ID }}
             VITE_SITE_URL=${{ vars.VITE_SITE_URL }}
+            VITE_SITE_MODE=${{ vars.VITE_SITE_MODE }}
+            VITE_MAINTENANCE_TELEGRAM_URL=${{ vars.VITE_MAINTENANCE_TELEGRAM_URL }}
+            VITE_MAINTENANCE_EMAIL=${{ vars.VITE_MAINTENANCE_EMAIL }}
           tags: |
             ghcr.io/${{ steps.owner.outputs.owner }}/dotsound-frontend:latest
             ghcr.io/${{ steps.owner.outputs.owner }}/dotsound-frontend:${{ github.sha }}

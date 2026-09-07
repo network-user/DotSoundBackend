@@ -309,6 +309,9 @@ services:
       args:
         VITE_UMAMI_WEBSITE_ID: ${VITE_UMAMI_WEBSITE_ID:-}
         VITE_SITE_URL: ${VITE_SITE_URL:-}
+        VITE_SITE_MODE: ${VITE_SITE_MODE:-app}
+        VITE_MAINTENANCE_TELEGRAM_URL: ${VITE_MAINTENANCE_TELEGRAM_URL:-}
+        VITE_MAINTENANCE_EMAIL: ${VITE_MAINTENANCE_EMAIL:-}
     restart: unless-stopped
     ports:
       - "80:80"

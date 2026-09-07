@@ -38,6 +38,9 @@ work, and release coordination live outside the public repository.
 
 ## Public Follow-Ups
 
+- [x] Add a build-time Mini App mode with a shared maintenance page
+  and configurable contact links.
+
 - [x] Moderate public SEO baseline: robots/sitemap/llms, Open Graph +
   JSON-LD in Mini App shell, root file routes (nginx + FastAPI),
   runtime titles on public profile/artist/legal screens.
