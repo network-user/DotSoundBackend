@@ -104,8 +104,8 @@ free_build_disk() {
 # a cold cache but is stable; with the build cache retained between deploys
 # each image is mostly cache hits anyway.
 build_serial() {
-  free_build_disk
   for svc in "$@"; do
+    free_build_disk
     log "Building ${svc}"
     "${COMPOSE[@]}" build "${svc}"
   done
