@@ -44,11 +44,12 @@
 # контейнеры живут в этой же сети dotsound; Caddy только терминирует TLS и
 # проксирует по имени контейнера. К данным/сервисам DotSound отношения нет.
 #
-# Домены задаются переменными PORTFOLIO_DOMAIN / DOTLEARN_DOMAIN / ANALYTICS_DOMAIN
-# в .env (Caddy читает их через env_file в docker-compose.prod.yml). Плюс: .env НЕ в
-# git, поэтому реальные домены не раскрываются в репозитории и переживают
-# `git reset --hard` в deploy.sh. Если переменная пуста, блок падает на
-# безопасный дефолт *.localhost (внутренний сайт без ACME, DotSound не задет).
+# Домены задаются переменными PORTFOLIO_DOMAIN / DOTLEARN_DOMAIN /
+# ANALYTICS_DOMAIN / JURISTA_DOMAIN в .env (Caddy читает их через env_file
+# в docker-compose.prod.yml). .env не в git, поэтому реальные домены не
+# раскрываются в репозитории и переживают `git reset --hard` в deploy.sh.
+# Если переменная пуста, блок падает на безопасный дефолт *.localhost
+# (внутренний сайт без ACME, DotSound не задет).
 
 # Портфолио (DotBioSite) - контейнер portfolio, статика.
 {$PORTFOLIO_DOMAIN:portfolio.localhost} {
@@ -83,6 +84,21 @@
 {$ANALYTICS_DOMAIN:analytics.localhost} {
 	encode zstd gzip
 	reverse_proxy umami:3000 {
+		header_up X-Forwarded-Proto {scheme}
+		header_up X-Real-IP {remote_host}
+	}
+	log {
+		output stdout
+		format console
+	}
+}
+
+# Jurista. Сайт не в сети dotsound: Node слушает на хосте, порт 4321.
+# Контейнер видит хост как host.docker.internal (extra_hosts у сервиса caddy).
+# Порт 4321 снаружи закрыт, с интернета сюда ходят только через этот Caddy.
+{$JURISTA_DOMAIN:jurista.localhost} {
+	encode zstd gzip
+	reverse_proxy host.docker.internal:4321 {
 		header_up X-Forwarded-Proto {scheme}
 		header_up X-Real-IP {remote_host}
 	}
