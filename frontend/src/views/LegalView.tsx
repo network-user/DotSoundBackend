@@ -1,17 +1,14 @@
-import { useLocation, useNavigate } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { Icon } from '@/components/Icon/Icon'
-import { MotionPress } from '@/components/ui/MotionPress'
 import { useBrandLabel } from '@/lib/brand'
+import type { LegalDocId } from '@/lib/legalRoutes'
 import { usePageSeo } from '@/lib/pageSeo'
-import {
-  LEGAL_DOCS,
-  type LegalDocId,
-} from './legalContent'
+import { LEGAL_DOCS } from './legalContent'
 
 export function LegalView() {
-  const navigate = useNavigate()
   const location = useLocation()
+  const navigate = useNavigate()
   const { t } = useTranslation()
   const brandLabel = useBrandLabel()
   const legalTitle = t('redesign.legal.title')
@@ -47,21 +44,23 @@ export function LegalView() {
   return (
     <div className="legal-view">
       <div className="legal-header">
-        <MotionPress
-          variant="ghost"
-          haptic="selection"
+        <Link
+          to="/"
           className="icon-btn"
-          onClick={() => {
-            if (location.key !== 'default') {
+          aria-label={t('redesign.home.back')}
+          onClick={(event) => {
+            if (
+              location.key !== 'default' &&
+              event.button === 0 &&
+              !event.metaKey && !event.ctrlKey && !event.altKey && !event.shiftKey
+            ) {
+              event.preventDefault()
               navigate(-1)
-            } else {
-              navigate('/')
             }
           }}
-          aria-label={t('redesign.home.back')}
         >
           <Icon name="chevron" size={20} className="back-chevron" />
-        </MotionPress>
+        </Link>
         <h1>{t('redesign.legal.title')}</h1>
       </div>
 
@@ -71,15 +70,13 @@ export function LegalView() {
           <p>{t('redesign.legal.docsBody')}</p>
           <div className="legal-doc-list">
             {legalLinks.map((item) => (
-              <MotionPress
+              <Link
                 key={item.id}
-                variant="ghost"
-                haptic="selection"
                 className="btn-secondary"
-                onClick={() => navigate(`/legal/${item.id}`)}
+                to={`/legal/${item.id}`}
               >
                 {item.label}
-              </MotionPress>
+              </Link>
             ))}
           </div>
         </section>
@@ -131,14 +128,12 @@ export function LegalView() {
           <ul>
             {legalLinks.map((item) => (
               <li key={item.id}>
-                <MotionPress
-                  variant="ghost"
-                  haptic="selection"
+                <Link
                   className="linklike-btn"
-                  onClick={() => navigate(`/legal/${item.id}`)}
+                  to={`/legal/${item.id}`}
                 >
                   {LEGAL_DOCS[item.id].title}
-                </MotionPress>
+                </Link>
               </li>
             ))}
           </ul>

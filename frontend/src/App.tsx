@@ -12,10 +12,7 @@ import {
 } from 'react'
 import { flushSync } from 'react-dom'
 import { useBrandLabel } from '@/lib/brand'
-import {
-  isLegalPath,
-  useRouteRobotsGuard,
-} from '@/lib/pageSeo'
+import { isLegalPath, normalizeAppPath, useRouteRobotsGuard } from '@/lib/pageSeo'
 import { AppErrorFallback } from '@/components/AppErrorFallback'
 
 class ErrorBoundary extends Component<
@@ -529,6 +526,8 @@ export function App() {
   useRouteRobotsGuard()
   const navigate = useNavigate()
   const location = useLocation()
+  const appPath = normalizeAppPath(location.pathname)
+  const isLegal = isLegalPath(appPath)
   const prefetch = useOptionalPrefetch()
   const [authorId, setAuthorId] = useState<
     number | null
@@ -852,21 +851,22 @@ export function App() {
   }, [isInitialized, needsAuth, prefetch])
 
   useEffect(() => {
-    if (!isInitialized || readyEventSent.current) {
+    if ((!isInitialized && !isLegal) || readyEventSent.current) {
       return
     }
-    readyEventSent.current = true
     const id = window.setTimeout(() => {
+      readyEventSent.current = true
       window.dispatchEvent(new Event('app-ready'))
     }, 120)
     return () => {
       window.clearTimeout(id)
     }
-  }, [isInitialized])
+  }, [isInitialized, isLegal])
 
   useEffect(() => {
     if (
       !isInitialized ||
+      isLegal ||
       needsAuth ||
       needsOnboarding ||
       needsTutorial
@@ -884,6 +884,7 @@ export function App() {
     navigate(route, { replace: location.pathname === '/' })
   }, [
     isInitialized,
+    isLegal,
     location.pathname,
     navigate,
     needsAuth,
@@ -1016,6 +1017,28 @@ export function App() {
     navigate('/')
   }
 
+  // Only these public documents bypass startup/account screens. The rest of
+  // the app, its providers and its protected routes retain the same gates.
+  if (
+    isLegal &&
+    (!isInitialized || needsAuth || needsOnboarding || needsTutorial || bannedReason)
+  ) {
+    return (
+      <div id="app">
+        <main id="main">
+          <ErrorBoundary>
+            <Suspense fallback={<RouteFallback />}>
+              <Routes>
+                <Route path="/legal" element={<LegalView />} />
+                <Route path="/legal/:docId" element={<LegalDocView />} />
+              </Routes>
+            </Suspense>
+          </ErrorBoundary>
+        </main>
+      </div>
+    )
+  }
+
   if (bannedReason) {
     return (
       <Suspense fallback={<div className="loader" />}>
@@ -1051,34 +1074,6 @@ export function App() {
             Reload
           </button>
         )}
-      </div>
-    )
-  }
-
-  const onLegalRoute = isLegalPath(location.pathname)
-  if (
-    onLegalRoute &&
-    (needsAuth || needsOnboarding || needsTutorial)
-  ) {
-    return (
-      <div id="app">
-        <main id="main">
-          <ErrorBoundary>
-            <Suspense fallback={<RouteFallback />}>
-              <Routes>
-                <Route path="/legal" element={<LegalView />} />
-                <Route
-                  path="/legal/:docId"
-                  element={<LegalDocView />}
-                />
-                <Route
-                  path="*"
-                  element={<Navigate to="/legal" replace />}
-                />
-              </Routes>
-            </Suspense>
-          </ErrorBoundary>
-        </main>
       </div>
     )
   }

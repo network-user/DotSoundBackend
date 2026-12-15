@@ -7205,6 +7205,7 @@ body.ds-perf-lite .eq-spectrum__canvas canvas {
 
 .legal-doc-list .btn-secondary {
   border-radius: 999px;
+  text-decoration: none;
 }
 
 .legal-section h2 {

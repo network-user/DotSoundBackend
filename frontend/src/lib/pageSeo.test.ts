@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest'
 
+import { isPublicLegalPath, LEGAL_DOC_IDS } from '@/lib/legalRoutes'
 import {
   applyPageSeo,
   applyRobotsMeta,
@@ -29,6 +30,12 @@ describe('resolveCanonicalUrl', () => {
   it('normalizes root path', () => {
     const url = resolveCanonicalUrl('/')
     expect(url).toMatch(/\/mini_app\/$/)
+  })
+
+  it('uses the same clean canonical for legal aliases', () => {
+    const url = resolveCanonicalUrl('/legal/terms')
+    expect(resolveCanonicalUrl('/mini_app/legal/terms/?source=bot#rights')).toBe(url)
+    expect(url).toMatch(/\/mini_app\/legal\/terms$/)
   })
 })
 
@@ -115,6 +122,18 @@ describe('shouldNoIndexPath', () => {
     expect(shouldNoIndexPath('/track/1/edit')).toBe(true)
   })
 
+  it('limits the legal exception to existing public documents', () => {
+    expect(isPublicLegalPath('/legal')).toBe(true)
+    for (const id of LEGAL_DOC_IDS) {
+      expect(isPublicLegalPath(`/legal/${id}`)).toBe(true)
+      expect(shouldNoIndexPath(`/mini_app/legal/${id}/`)).toBe(false)
+    }
+    for (const path of ['/legal/missing', '/legal/constructor', '/legal/terms/edit', '/legal-admin']) {
+      expect(isPublicLegalPath(path)).toBe(false)
+      expect(shouldNoIndexPath(path)).toBe(true)
+    }
+  })
+
   it('normalizes mini_app prefix', () => {
     expect(normalizeAppPath('/mini_app/library')).toBe('/library')
     expect(shouldNoIndexPath('/mini_app/profile/7')).toBe(false)
@@ -136,6 +155,8 @@ describe('isLegalPath', () => {
     expect(isLegalPath('/library')).toBe(false)
     expect(isLegalPath('/legalize')).toBe(false)
     expect(isLegalPath('/profile/legal')).toBe(false)
+    expect(isLegalPath('/legal/missing')).toBe(false)
+    expect(isLegalPath('/legal/terms/edit')).toBe(false)
   })
 })
 

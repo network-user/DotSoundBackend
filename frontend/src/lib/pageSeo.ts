@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { useLocation } from 'react-router-dom'
 import { getBrandLabelForLanguage } from '@/lib/brand'
+import { isPublicLegalPath } from '@/lib/legalRoutes'
 
 export type PageSeoInput = {
   title?: string | null
@@ -20,8 +21,6 @@ export const NOINDEX_ROBOTS = 'noindex,nofollow'
 const INDEXABLE_PATH_PATTERNS: readonly RegExp[] = [
   /^\/$/,
   /^\/search\/?$/,
-  /^\/legal\/?$/,
-  /^\/legal\/[a-z0-9-]+\/?$/,
   /^\/profile\/\d+\/?$/,
   /^\/artist\/\d+\/?$/,
   /^\/album\/\d+\/?$/,
@@ -92,20 +91,13 @@ export function resolveCanonicalUrl(path?: string | null): string {
   const origin =
     typeof window !== 'undefined' ? window.location.origin : ''
   const base = miniAppBasePath()
-  const raw = (path || '/').trim() || '/'
-  const normalized = raw.startsWith('/') ? raw : `/${raw}`
-  if (!origin) {
-    return `${base}${normalized === '/' ? '/' : normalized}`
-  }
-  if (normalized === '/') {
-    return `${origin}${base}/`
-  }
+  const normalized = normalizeAppPath((path || '/').trim())
   return `${origin}${base}${normalized}`
 }
 
 export function normalizeAppPath(pathname: string): string {
   const base = miniAppBasePath()
-  let path = (pathname || '/').split('?')[0] || '/'
+  let path = (pathname || '/').split(/[?#]/, 1)[0] || '/'
   if (base && (path === base || path.startsWith(`${base}/`))) {
     path = path.slice(base.length) || '/'
   }
@@ -118,13 +110,13 @@ export function normalizeAppPath(pathname: string): string {
 
 export function shouldNoIndexPath(pathname: string): boolean {
   const path = normalizeAppPath(pathname)
-  return !INDEXABLE_PATH_PATTERNS.some((re) => re.test(path))
+  return !isPublicLegalPath(path) &&
+    !INDEXABLE_PATH_PATTERNS.some((re) => re.test(path))
 }
 
 /** Legal docs must be readable before auth / during onboarding. */
 export function isLegalPath(pathname: string): boolean {
-  const path = normalizeAppPath(pathname)
-  return path === '/legal' || path.startsWith('/legal/')
+  return isPublicLegalPath(normalizeAppPath(pathname))
 }
 
 export function applyRobotsMeta(noIndex: boolean): () => void {

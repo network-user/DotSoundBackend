@@ -21,13 +21,14 @@
 - Copyright: /mini_app/legal/copyright
 - Upload rules: /mini_app/legal/upload-rules
 - Rightsholders: /mini_app/legal/rightsholders
+- Anti-abuse signals: /mini_app/legal/anti-abuse-signals
 - Shareable profiles: /mini_app/profile/{id}
 - Shareable artists: /mini_app/artist/{id}
 
 ## Optional machine files
 
-- robots.txt: /
-- sitemap.xml: /
+- robots.txt: /robots.txt
+- sitemap.xml: /sitemap.xml
 - This file: /llms.txt (also under /mini_app/llms.txt after static copy)
 
 ## Contact

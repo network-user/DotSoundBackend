@@ -1,16 +1,10 @@
-import {
-  Navigate,
-  useLocation,
-  useNavigate,
-  useParams,
-} from 'react-router-dom'
+import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 import { Icon } from '@/components/Icon/Icon'
 import { useBrandLabel } from '@/lib/brand'
+import { isLegalDocId, type LegalDocId } from '@/lib/legalRoutes'
 import { usePageSeo } from '@/lib/pageSeo'
-import {
-  LEGAL_DOCS,
-  type LegalDocId,
-} from './legalContent'
+import { LEGAL_DOCS } from './legalContent'
 
 function LegalDocBody({
   docId,
@@ -19,8 +13,9 @@ function LegalDocBody({
   docId: string
   document: (typeof LEGAL_DOCS)[LegalDocId]
 }) {
-  const navigate = useNavigate()
   const location = useLocation()
+  const navigate = useNavigate()
+  const { t } = useTranslation()
   const brandLabel = useBrandLabel()
   const intro = (document.intro || '').trim()
 
@@ -33,13 +28,18 @@ function LegalDocBody({
   return (
     <div className="legal-view">
       <div className="legal-header">
-        <button
+        <Link
+          to="/legal"
           className="icon-btn"
-          onClick={() => {
-            if (location.key !== 'default') {
+          aria-label={t('redesign.home.back')}
+          onClick={(event) => {
+            if (
+              location.key !== 'default' &&
+              event.button === 0 &&
+              !event.metaKey && !event.ctrlKey && !event.altKey && !event.shiftKey
+            ) {
+              event.preventDefault()
               navigate(-1)
-            } else {
-              navigate('/')
             }
           }}
         >
@@ -48,7 +48,7 @@ function LegalDocBody({
             size={20}
             className="back-chevron"
           />
-        </button>
+        </Link>
         <h1>{document.title}</h1>
       </div>
 
@@ -81,13 +81,9 @@ function LegalDocBody({
 
 export function LegalDocView() {
   const { docId } = useParams()
-  const document = docId
-    ? LEGAL_DOCS[docId as LegalDocId]
-    : null
-
-  if (!docId || !document) {
+  if (!docId || !isLegalDocId(docId)) {
     return <Navigate to="/legal" replace />
   }
 
-  return <LegalDocBody docId={docId} document={document} />
+  return <LegalDocBody docId={docId} document={LEGAL_DOCS[docId]} />
 }

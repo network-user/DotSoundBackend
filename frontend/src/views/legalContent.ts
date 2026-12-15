@@ -1,10 +1,4 @@
-export type LegalDocId =
-  | 'terms'
-  | 'privacy'
-  | 'copyright'
-  | 'upload-rules'
-  | 'rightsholders'
-  | 'anti-abuse-signals'
+import type { LegalDocId } from '@/lib/legalRoutes'
 
 export interface LegalSection {
   title: string
