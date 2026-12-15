@@ -1025,7 +1025,7 @@ export function App() {
   ) {
     return (
       <div id="app">
-        <main id="main">
+        <main id="main" key={appPath}>
           <ErrorBoundary>
             <Suspense fallback={<RouteFallback />}>
               <Routes>
